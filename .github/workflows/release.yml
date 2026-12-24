@@ -1,0 +1,28 @@
+name: release-oneclick
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild complete one-click package (single file, no split)
+        run: python3 tools/rebuild_oneclick.py "$RUNNER_TEMP/rebuild"
+      - name: Publish release with complete package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/rebuild"
+          sha256sum 1401-oneclick-R9000P2024.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release create v3.4.1-r9000p2024 \
+            1401-oneclick-R9000P2024.zip SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "1401 一键版 R9000P 2024 / macOS 26 Tahoe" \
+            --notes-file "$GITHUB_WORKSPACE/RELEASE_NOTES.md" \
+            --latest || \
+          gh release upload v3.4.1-r9000p2024 \
+            1401-oneclick-R9000P2024.zip SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --clobber
