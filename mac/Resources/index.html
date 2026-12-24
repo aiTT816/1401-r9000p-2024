@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'">
+<title>1401</title>
+<link rel="stylesheet" href="app.css">
+</head><body>
+<div class="desk" id="desk">
+<div class="sky sky1" aria-hidden="true"></div><div class="sky sky2" aria-hidden="true"></div><div class="sky sky3" aria-hidden="true"></div>
+
+<header class="bar">
+<span class="ttl" id="ttl">1401 — This Mac</span>
+<button type="button" class="theme" id="theme" aria-label="Switch between light and dark">
+<svg class="moon" viewBox="0 0 12 12" aria-hidden="true"><path d="M8.5 7.5A4 4 0 0 1 4.5 2.2a4 4 0 1 0 4 5.3z"/></svg>
+<svg class="sun" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><path d="M6 .8v1.4M6 9.8v1.4M.8 6h1.4M9.8 6h1.4M2.3 2.3l1 1M8.7 8.7l1 1M2.3 9.7l1-1M8.7 3.3l1-1"/></svg>
+<span class="knob"></span></button>
+</header>
+
+<div class="main">
+<nav class="pane side" aria-label="Sections">
+<button type="button" class="nav tab on" data-t="drv" data-title="This Mac"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>This Mac</button>
+<button type="button" class="nav tab" data-t="efi" data-title="Issues"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Issues<span class="count" id="efin" hidden></span></button>
+<button type="button" class="nav tab" data-t="tools" data-title="Tools"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3z"/><path d="M3 7l3-3h12l3 3M10 12h4"/></svg>Tools · Mount EFI</button>
+<button type="button" class="nav tab" data-t="usb" data-title="USB ports"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v14M8 7l4-4 4 4M7 13h10M9 21h6v-4H9z"/></svg>USB ports</button>
+<button type="button" class="nav tab" data-t="crash" data-title="Send a report"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/></svg>Send a report</button>
+<div class="sidefoot">Driver <span id="ver"></span><br><a href="#" id="src">Source code</a> · <a href="#" id="ocg">OpenCore guide</a></div>
+</nav>
+
+<main class="content">
+
+<section id="t-drv">
+<h1>Your Mac, mapped</h1>
+<p class="lede">1401 sets up the NullMoth driver on OpenCore Macs running macOS 15.5 or later, or macOS 26 Tahoe. <b>Keep the USB stick or disk OpenCore started this Mac from plugged in</b>: 1401 changes the settings on that one.</p>
+<table class="pc"><tbody id="mac"><tr><th>Looking...</th><td>one second</td></tr></tbody></table>
+
+<div id="verdict" class="pane card"></div>
+<div id="xebanner" class="pane card" hidden><p class="sh">Intel graphics: one more step</p><p id="xebannertext"></p></div>
+<div id="csbanner" class="pane card" hidden><p class="sh">Security: one step left</p><p id="csbannertext"></p><p><button type="button" id="csbannergo">Switch code signing on</button></p></div>
+<div id="cson" class="pane card" hidden><p class="sh">Code signing</p><p id="csontext"></p><p><button type="button" id="csoff">Switch off</button></p></div>
+<div id="gkbanner" class="pane card" hidden><p class="sh">Graphics: one step left</p><p id="gkbannertext"></p><p><button type="button" id="gkbannergo">Install the graphics drivers</button></p></div>
+
+<div id="steps" class="pane card" hidden>
+<p class="sh">What happens</p>
+<ol class="todo">
+<li id="s1"><b>Get the driver.</b> <span id="s1t"></span> <button type="button" class="b go" id="dl" hidden>Download it</button> <span id="dlp"></span></li>
+<li id="s2"><b>Look before touching anything.</b> 1401 reads your OpenCore config and lists every change it would make. Nothing is changed. (macOS asks for your password.) <button type="button" class="b" id="dry" disabled>Show me the changes</button></li>
+<li id="s3"><b>Install.</b> Backs up your OpenCore config, makes exactly the changes listed, installs the driver, and adds <i>1401: Remove NVIDIA driver</i> to your boot picker. <button type="button" class="b go" id="go" disabled>Install the driver</button></li>
+<li id="s4"><b>Restart.</b> If macOS says a system extension was blocked, open <a href="#" id="priv">Privacy &amp; Security</a>, click Allow, and restart once more. <button type="button" class="b" id="rs" disabled>Restart now</button></li>
+</ol>
+<p id="efirow" hidden>The startup partition could not be confirmed. Select the OpenCore partition this Mac started from: <select id="efi"></select> <button type="button" class="b" id="cfgpick">Choose the config.plist file myself...</button></p>
+</div>
+
+<div id="logwrap" class="pane card" hidden><p class="sh">What 1401 is doing</p><p class="small" id="runstat" aria-live="polite"></p><pre id="log" aria-live="polite"></pre>
+<p class="small"><a href="#" id="logs">Open the log folder</a></p></div>
+
+<div class="pane card"><p class="sh">Updates</p>
+<p>1401 checks for the newest NullMoth driver and the newest 1401 app. The app updates itself and reopens. The driver is downloaded, checked against its published SHA-256 and installed the same way as above, with your OpenCore config backed up first.</p>
+<p class="row"><button type="button" class="b go" id="updchk">Check for updates</button> <button type="button" class="b go" id="upddrv" hidden>Update driver</button> <button type="button" class="b go" id="updapp" hidden>Update the app</button> <span id="updr"></span></p>
+<p><b>Early updates.</b> A new driver goes first to people who turn this on, and reaches everyone once their machines show it made nothing worse. Turn it on to get releases a day or two early and send logs when something is off.</p>
+<p class="row"><button type="button" class="b" id="earlyon">Turn early updates on</button> <button type="button" class="b" id="earlyoff" hidden>Turn early updates off</button> <span id="earlyr"></span></p></div>
+
+<div class="pane card"><p class="sh">Update to macOS 26 Tahoe</p>
+<p>From macOS 15, <b>Prepare this Mac for Tahoe</b> installs or updates the driver, parks it, and gives the installer the small GPU BAR it needs so its screens show. Then install macOS 26 from Software Update; the first start after the update sets the driver up for Tahoe and restarts once by itself. <b>Cancel the Tahoe preparation</b> puts everything back.</p>
+<p class="row"><button type="button" class="b" id="upd" disabled>Prepare this Mac for Tahoe</button> <button type="button" class="b" id="swu" hidden>Open Software Update</button> <button type="button" class="b" id="updc">Cancel the Tahoe preparation</button> <span id="updt"></span></p></div>
+
+<div class="pane card"><p class="sh">If something goes wrong after you restart</p>
+<p>In the OpenCore boot picker choose <b>1401: Remove NVIDIA driver</b>, then your macOS disk. 1401 removes the driver and restarts, and this Mac comes back as it was before the install, OpenCore config included. The screen may stay dark until that second restart.</p>
+<p class="row"><button type="button" class="b" id="rm">Remove the driver</button></p></div>
+</section>
+
+<section id="t-efi" hidden>
+<div class="head"><div><h1>Check my EFI</h1>
+<p class="lede">Checks the OpenCore setup this Mac starts from against the settings that work on PCs like yours, and explains anything that needs changing, with the steps. It only reads: nothing is changed. Asks for your password once.</p></div>
+<button type="button" class="b go" id="efichk">Check my EFI</button></div>
+<p id="efichkr"></p>
+<div id="efiout"></div>
+</section>
+
+<section id="t-tools" hidden>
+<h1>Tools</h1>
+<div class="pane card"><p class="sh">Mount EFI</p>
+<p>The EFI partition holds your boot setup. 1401 finds the one this Mac started from, mounts it and opens it in Finder. Asks for your password once.</p>
+<p class="row"><button type="button" class="b go" id="efimount">Mount EFI</button> <span id="efimountr"></span></p></div>
+<div class="pane card"><p class="sh">Startup text (verbose mode)</p>
+<p>Shows what macOS is doing while it starts instead of the Apple logo. Useful if a start hangs. Takes effect at the next restart.</p>
+<p class="row"><button type="button" class="b" id="vbon">Turn verbose on</button> <button type="button" class="b" id="vboff">Turn verbose off</button></p></div>
+<div class="pane card"><p class="sh">Built-in screen brightness (laptops)</p>
+<p>For a laptop whose built-in screen is wired to the NVIDIA GPU (MUX set to Discrete or dGPU). It lets the driver read the panel's brightness controls from the laptop's firmware. It is off by default because that call stopped some PCs at GPU start; if yours stops there, choose <b>1401: Start once without NVIDIA driver</b> in the boot picker and turn it off here.</p>
+<p class="row"><button type="button" class="b" id="blon">Turn brightness control on</button> <button type="button" class="b" id="bloff">Turn it off</button></p></div>
+<div class="pane card"><p class="sh">HiDPI (Retina) modes</p>
+<p>Lets HiDPI "looks like" sizes work, for example 1920 x 1080 on a 2560 x 1440 screen, including ones added with a tool such as BetterDisplay. Without it such a size is refused and switches back. The driver draws the desktop at up to twice the screen's size, which uses more video memory. Takes effect at the next restart.</p>
+<p class="row"><button type="button" class="b" id="hdon">Turn HiDPI modes on</button> <button type="button" class="b" id="hdoff">Turn them off</button></p></div>
+<div class="pane card" id="autologin" hidden><p class="sh">Automatic login</p>
+<p>1401 turned on automatic login so this Mac could reach the desktop while the driver was missing. That stores your password in a form anyone who can read the disk can recover. Once the driver works, turn it off.</p>
+<p class="row"><button type="button" class="b" id="autologinoff">Turn automatic login off</button></p></div>
+<div class="pane card"><p class="sh">Hybrid laptop (the built-in screen runs on the Intel or AMD processor graphics)</p>
+<p>Most gaming laptops wire the built-in screen to the graphics in the processor, so the NVIDIA card has nothing to draw it on. This installs a panel driver beside the NVIDIA driver (the Intel one on Intel graphics, the AMD one on a Ryzen with Radeon graphics): the NVIDIA card does the rendering and each finished frame goes to the screen through the processor graphics. On Ryzen laptops turn the OpenCore Fix PAT patch off first (docs/HYBRID-LAPTOPS.md); only copy is available there. <b>Copy</b> works on Intel 11th generation and newer; <b>scan out in place</b> is the faster level for 12th and 13th generation. It has not run on a hybrid laptop yet, so your Send logs are how it gets fixed. It needs the NVIDIA driver already installed and the driver package checked above.</p>
+<p>If the screen stays dark, choose <b>1401: Start once without NVIDIA driver</b> in the boot picker and turn it off here. Turning it off also takes the panel driver out again.</p>
+<p class="row"><button type="button" class="b" id="hybcopy">Turn on (copy)</button> <button type="button" class="b" id="hybimport">Turn on (scan out in place)</button> <button type="button" class="b" id="hyboff">Turn it off</button> <span id="hybstate"></span></p></div>
+<div class="pane card" id="vmdpane" hidden><p class="sh">Drives behind Intel VMD or RAID</p>
+<p>macOS can only use drives the firmware shows as plain AHCI or NVMe disks. This PC has Intel VMD or RAID storage, so its internal drives may be hidden from macOS. Two ways round it:</p>
+<p><b>Install on an external drive.</b> Plug in a USB SSD (or an SSD that is not behind VMD) and install macOS on it from the 1401 stick. The internal drive and Windows are not touched. In 1401 for Windows tick <b>Install macOS on an external drive</b> before you build.</p>
+<p><b>Turn VMD off.</b> In 1401 for Windows the build shows the BIOS path for your board and offers <b>Prepare Windows</b>, <b>Finish</b> and <b>Undo</b>: Prepare makes a restore point, pauses BitLocker and sets the standard drivers, you switch VMD off in the BIOS, Finish returns Windows to a normal start, and Undo puts every value back. These steps run on Windows only, so this app only explains them.</p></div>
+<div class="pane card" id="exppane"><p class="sh">Experimental drivers and features</p>
+<p class="row"><button id="expall" type="button">Select all</button> <button id="expnone" type="button">Deselect all</button></p>
+<p>Written and tested offline, not yet measured on every machine. Each is <b>off</b> until you tick it and press Apply, and each needs a <b>restart</b>. Untick and Apply to put things back exactly as they were; arguments you set yourself are never removed.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-kbl" data-id="kbl"> <b>Keyboard backlight</b></label> Laptop keyboard backlight keys and level (the NMKbdBacklight kext). A driver OpenCore loads: an EFI built by 1401 2.9 already carries it switched off, and Apply switches it on there (on an older EFI it is copied in from the installed NVIDIA driver first). Needs VirtualSMC. Built and checked offline; it has not yet run on a laptop.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-hda" data-id="hda"> <b>NVIDIA display sound with volume (macOS 15)</b></label> HDMI and DisplayPort sound from the NVIDIA card through Apple's HD Audio driver, with a working volume slider and mute (the NMHDA driver). A driver OpenCore loads, handled like the keyboard backlight. macOS 15 only: macOS 26 uses NMXAudio.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-navi2x" data-id="navi2x"> <b>AMD RX 6700 / 6600 / 6500 / 6400 graphics (test)</b></label> Runs Apple's own RDNA 2 driver on Navi 22 and Navi 24 cards (the NullMoth Navi2xEnabler driver). Not yet run on one of these cards: turn it on, restart, and send the report. If a start fails, add -nv2xoff to the boot arguments in the OpenCore picker.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-rdna2i" data-id="rdna2i"> <b>AMD Ryzen RDNA 2 integrated graphics (test)</b></label> Apple's RDNA 2 driver on Ryzen 6000 / 7000 / 9000 integrated graphics (the NullMoth RDNA2iGPU driver), first stage: it identifies the chip and hands it to Apple's driver. Not yet run on one: turn it on, restart, send the report. If a start fails, add -nmrdna2igpuoff in the OpenCore picker.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-vegaapu" data-id="vegaapu"> <b>AMD Ryzen Vega integrated graphics (test)</b></label> Identifies Ryzen 2000 to 5000 Vega graphics for Apple's Vega driver (the NullMoth NMVegaAPU driver); this first stage only reads the chip. Turn it on, restart, send the report. If a start fails, add -nmvegaoff in the OpenCore picker.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-rdna3" data-id="rdna3"> <b>AMD RX 7000 and Ryzen RDNA 3 graphics (test)</b></label> NullMoth's RDNA 3 port of the RX4Darwin driver, first stage (rdna3-bringup=1): it matches the card and reads it, changing nothing. Turn it on, restart, send the report.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-rkl" data-id="rkl"> <b>Intel Rocket Lake graphics (test)</b></label> NullMoth's Rocket Lake port of WhateverXe, first stage (-wex-rkl-readout): it only reads the chipset and display registers. Needs a 500-series motherboard. Turn it on, restart, send the report.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-kblhid" data-id="kblhid"> <b>Keyboard backlight, HID route</b></label> The same through the HID route some laptops use. Needs the item above.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-tgp" data-id="tgp"> <b>Laptop GPU power budget</b></label> Lets the NVIDIA GPU use the platform's full power limit while on mains power (Dynamic Boost); released on battery.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-igpuproxy" data-id="igpuproxy"> <b>Panel on the integrated GPU</b></label> Hybrid laptops: shows the built-in screen through a proxy head when the panel is wired to the integrated GPU.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-xvt" data-id="xvt"> <b>AMD / Intel video decode</b></label> AV1 and VP9 hardware decode on AMD and Intel GPUs.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-hybrid20" data-id="hybrid20"> <b>Hybrid laptops: newest Intel graphics</b></label> Lets the hybrid panel driver replay a wake on Lunar Lake and Panther Lake graphics. Only matters with hybrid laptop mode on; written from Linux's display code and not yet run on that hardware.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-rtd3" data-id="rtd3"> <b>Idle GPU deep sleep</b></label> Lets the NVIDIA card drop into its deepest idle power state (runtime D3) when nothing is using it. Written and tested offline; its savings and its wake-up are measured on the studio machine before it is recommended.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-aspm" data-id="aspm"> <b>Idle link power saving</b></label> Asks the PCIe link between the NVIDIA card and the motherboard to rest (ASPM L1) while the card is idle, where both ends support it. Off by default: the driver leaves the link as the firmware set it, because a link that rests on a board not built for it can stall or drop the card. Turn it off again if the screen freezes when the machine is idle.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-gameprio" data-id="gameprio"> <b>Game GPU priority</b></label> Raises a game's GPU priority.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-hwrt" data-id="hwrt"> <b>Hardware ray queries</b></label> Ray queries on the RT cores through NullMoth's own acceleration structures.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-curves" data-id="curves"> <b>Curve primitives in ray tracing</b></label> Curves in ray queries (software traversal, so slower).</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-tile" data-id="tile"> <b>Metal tile shading</b></label> Tile shading for apps that use it.</p>
+<p class="row"><label><input type="checkbox" class="expitem" id="exp-icb" data-id="icb"> <b>GPU-encoded command lists</b></label> Indirect command buffers written by the GPU.</p>
+<p class="row"><button type="button" class="b" id="expapply">Apply</button> <span id="expr"></span></p></div>
+<div class="pane card"><p class="sh">GPU boost</p>
+<p>Holds the NVIDIA card at its maximum clocks while this is on, for work that is limited by the GPU's idle-to-busy ramp-up. It costs power and heat, so it is off until you turn it on. It installs a small background job from the checked driver package; the package's file list is verified before anything runs as root. Turning it off stops it holding the boost; Remove takes the job off this Mac.</p>
+<p class="row"><button type="button" class="b" id="boston">Turn on</button> <button type="button" class="b" id="bostoff">Turn it off</button> <button type="button" class="b" id="bostrm">Remove the job</button> <button type="button" class="b" id="bostat">Status</button> <span id="bostr"></span></p></div>
+<div class="pane card"><p class="sh">Ryzen laptop power profile</p>
+<p>A Ryzen laptop runs at the processor's default power limits, which are loud and hot on a battery. This sets a quieter profile (by default 13 W sustained, 14 W slow, 15 W fast, 70 &deg;C; change the limits below before you turn it on) through NullMoth's RyzenAdj build. It installs a small kernel extension that can talk to the processor's power controller only after you turn this on, and a job that runs as root. It is off until you choose it.</p>
+<p>If anything goes wrong, turn it off here: that removes the job, the kernel extension and the boot setting.</p>
+<p class="row">Watts: sustained <input id="ryst" type="number" min="5" max="65" value="13" style="width:4em"> slow <input id="rysl" type="number" min="5" max="65" value="14" style="width:4em"> fast <input id="ryfa" type="number" min="5" max="65" value="15" style="width:4em"> &nbsp; Temperature limit <input id="rytm" type="number" min="50" max="100" value="70" style="width:4em"> &deg;C (watts 5 to 65, sustained at most slow at most fast; temperature 50 to 100)</p>
+<p class="row"><button type="button" class="b" id="ryzon">Turn on</button> <button type="button" class="b" id="ryzoff">Turn it off</button> <button type="button" class="b" id="ryzstat">Status</button></p></div>
+<div class="pane card"><p class="sh">AMD / Intel GPU and NPU driver (test)</p>
+<p>For the AMD and Intel GPUs macOS has no driver for (Ryzen APUs, Radeon RX 7000/9000, Intel Iris Xe and Arc graphics), and the NPU in Intel Core Ultra and AMD Ryzen AI processors. An early test build: your Send logs are how it gets fixed. It downloads only the firmware your GPU and NPU need from linux-firmware (every file checked) and takes effect at the next restart.</p>
+<p>If that GPU drives your screen, the screen can stay dark. Then choose <b>1401: Start once without NVIDIA driver</b> in the boot picker (it parks this driver too) and turn it off here.</p>
+<p class="row"><button type="button" class="b" id="gpuon">Turn the test driver on</button> <button type="button" class="b" id="gpuoff">Turn it off</button></p>
+<p><b>Test program.</b> While the test driver is on, 1401 sends a short report after every restart: the driver's kernel messages, any crash, and which GPU and build you have (names and serial numbers removed). Leave at any time.</p>
+<p class="row"><button type="button" class="b" id="teston">Join the test program</button> <button type="button" class="b" id="testoff">Leave it</button> <span id="testr"></span></p></div>
+<div class="pane card" id="xecard" hidden><p class="sh">Intel Xe graphics (WhateverXe, test)</p>
+<p>For Tiger Lake, Alder Lake and Raptor Lake Intel graphics on macOS 15.8 or 26.7 and later. It uses <a href="https://github.com/b00t0x/WhateverXe">WhateverXe</a> by b00t0x: 1401 adds it to OpenCore, you restart, then press <b>Turn it on</b> again to install its graphics package. Those parts come straight from the author's GitHub, each checked. WhateverGreen is turned off while it is on; <b>Turn it off</b> puts everything back.</p>
+<p>If the screen stays dark after the restart, choose <b>1401: Start once without NVIDIA driver</b> in the boot picker: that start also leaves WhateverXe off. Then turn it off here.</p>
+<p class="row"><button type="button" class="b" id="xeon">Turn it on</button> <button type="button" class="b" id="xeoff">Turn it off</button></p></div>
+<div class="pane card" id="gpukitcard" hidden><p class="sh">Older graphics card drivers (test)</p>
+<p>This Mac has <b id="gkname"></b>, which Apple's current drivers no longer cover. NullMoth's kit rebuilds Apple's own last driver for it from Apple's installer, here on this Mac (it downloads about 12 GB from Apple and needs about 25 GB free while it builds), checks every file, test-links the drivers into a kernel collection, and installs them under /Library: the sealed system volume is never changed. macOS then asks you to approve them in System Settings; restart after. Not yet run on this card: send the report after the restart.</p>
+<p id="gknote"></p>
+<p class="row"><button type="button" class="b" id="gkon">Build and install</button> <button type="button" class="b" id="gkoff">Remove</button></p></div>
+<div class="pane card" id="rdna4card" hidden><p class="sh">AMD RDNA 4 graphics (RX 9070)</p>
+<p>Full Metal acceleration and hardware video for the RX 9070 XT, RX 9070 and RX 9070 GRE on macOS 15 and 26, through <a href="https://github.com/RX4Darwin/AMDRadeonRDNA4.kext">AMDRadeonRDNA4</a> by RX4Darwin (BSD-3). 1401 downloads its author's release 0.5.0, checks it, and runs its own installer: the driver goes into OpenCore and its Metal package onto this Mac. Then restart.</p>
+<p>If a start hangs, add <b>rdna4-off=1</b> to boot-args once (the driver then starts nothing), turn it off here, and send the report.</p>
+<p class="row"><button type="button" class="b" id="r4on">Turn it on</button> <button type="button" class="b" id="r4off">Turn it off</button></p></div>
+<div class="pane card" id="gmcard"><p class="sh">Game Mode</p>
+<p>While a game is in front and full screen, this gives it the processor first, holds back background indexing and other apps' use of the graphics card, and puts everything back when you leave the game. A game controller shows in the menu bar while it is on. It stays off until you turn it on, and turning it off removes it.</p>
+<p class="row"><button type="button" class="b" id="gmon">Turn on</button> <button type="button" class="b" id="gmoff" hidden>Turn off</button> <span id="gmr" class="small"></span></p></div>
+<div class="pane card"><p class="sh">Microphone and camera</p>
+<p>With the driver installed, macOS does not ask before an app uses the microphone or camera, so apps such as Discord get silence and never appear under Privacy &amp; Security. Pick the app here to allow it the microphone, camera and screen recording.</p>
+<p class="row"><button type="button" class="b" id="tccg">Allow an app...</button> <span id="tccr"></span></p></div>
+<div class="pane card"><p class="sh">Driver settings</p>
+<p>HDR, 10-bit colour, variable refresh, colour range, scaling, surround, frame-rate limit and more, with your GPUs' link and memory facts. Every change is shown in full and asked for first.</p>
+<p class="row"><button type="button" class="b" id="settings">Open driver settings...</button></p></div>
+<div class="pane card"><p class="sh">Map my GPU (experimental)</p>
+<p>A few minutes of measurements on this Mac's GPU: what Metal reports, a correctness check, memory and compute speed, and small test shaders. Nothing is changed and no display mode is touched. The result goes in the log folder, and Send logs uploads it so the next driver can be tuned for your card.</p>
+<p class="row"><button type="button" class="b" id="gpumap">Map my GPU</button> <span id="gpumapr"></span></p></div>
+<div class="pane card" id="armcard"><p class="sh">ARM apps (opt-in)</p>
+<div id="armreq" hidden><p><b id="armreqt"></b></p>
+<p class="row"><button type="button" class="b go" id="armreqon" hidden>Turn on</button> <a href="#" id="armreqno">Not now</a></p></div>
+<p>Apps built only for Apple silicon can be translated to run on this Mac. An iPhone or iPad app you built yourself (an .ipa that is not App Store encrypted) is first made into a Mac app, then translated. Translation takes minutes for a small app and up to an hour or more for a big one. The original app is never changed: the translated copy goes to Applications &gt; NullMoth ARM. Turning this off removes the translator and the translated copies, and your 2.7 driver keeps working.</p>
+<p class="row"><button type="button" class="b" id="armon">Turn on</button> <button type="button" class="b" id="armoff" hidden>Turn off</button> <button type="button" class="b" id="armchk" hidden>Check this Mac</button> <button type="button" class="b" id="armclt" hidden>Install Command Line Tools</button> <button type="button" class="b go" id="armtr" hidden disabled>Translate an app...</button></p>
+<p id="armr"></p>
+<div id="armprog" hidden><progress id="armbar" max="100" style="width:100%"></progress>
+<p class="row"><span id="armmsg" class="small"></span> <button type="button" class="b" id="armcancel">Cancel</button></p></div>
+<div id="armapps"></div>
+<div id="armbrew" hidden><p><b>Homebrew</b></p>
+<p class="small">Two Homebrews side by side, as on a Mac with Apple silicon: the ARM one in /opt/homebrew installs Homebrew's Apple-silicon packages and translates them for this Mac; the Intel one in /usr/local runs natively but mostly builds from source, because Homebrew stopped publishing Intel packages. In Terminal, <code>abrew</code> is always ARM, <code>ibrew</code> always Intel, and <code>brew</code> is the one you pick here.</p>
+<p class="row"><select id="armbrewpick"><option value="both">ARM and Intel</option><option value="arm">ARM only (/opt/homebrew)</option><option value="intel">Intel only (/usr/local)</option></select> <select id="armbrewprim"><option value="arm">brew = ARM</option><option value="intel">brew = Intel</option></select> <button type="button" class="b" id="armbrewgo">Set up Homebrew</button></p>
+<p id="armbrewr" class="small"></p></div></div>
+</section>
+
+<section id="t-usb" hidden>
+<h1>USB ports</h1>
+<div class="pane card"><p class="sh">Map your USB ports</p>
+<p>macOS only uses 15 ports per USB controller and has no idea which ones your case actually has. 1401 watches the ports while you plug things in, then writes a map for the ports you select. Test them again after restarting, including USB-C both ways round and wake from sleep.</p>
+<ol class="todo">
+<li><b>Start watching.</b> <button type="button" class="b go" id="uw">Start</button></li>
+<li><b>Plug something into each port you use, one at a time.</b> A USB 3 stick is best; do each USB-C port both ways round. A port turns <span class="good">green</span> when 1401 sees it.</li>
+<li><b>Check the list</b>, pick the plug type for each port, and <button type="button" class="b go" id="uwr">Write the map</button> (macOS asks for your password; your OpenCore config is backed up first).</li>
+</ol>
+<p id="uerr" class="bad"></p></div>
+<div id="ports"></div>
+</section>
+
+<section id="t-crash" hidden>
+<h1>Something still wrong?</h1>
+<div class="pane card"><p class="sh">Send logs</p>
+<p>1401 sends what it did, the driver's state, crash reports, OpenCore's startup logs and a numeric device map, with names, serial numbers and addresses removed. You get a report ID to post in the NullMoth Discord.</p>
+<p class="small">If the driver could not translate a shader, up to 24 of those shaders (at most 4 MB, from the apps you ran) are attached so the failure can be reproduced. They are sent only when you press the button. To stop the driver keeping them, create the empty file /Library/GPUBundles/nvmtl/no-failed-air.</p>
+<p class="row"><button type="button" class="b go" id="sl">Send logs to NullMoth</button> <button type="button" class="b" id="fl">Record the flicker</button> <button type="button" class="b" id="clr">Clear old reports</button></p>
+<p class="small">Record the flicker: press it while the screen flickers. 1401 records 20 seconds of how the driver puts frames on the display and sends it with your logs.</p>
+<p id="slr"></p></div>
+<div class="pane card"><p class="sh">Crash report</p>
+<p>If the driver ever crashes this Mac, 1401 asks at the next login whether to make a report. It is a text file on your Desktop with your hardware and what failed, with your name, your Mac's name, serial numbers, addresses and file paths taken out. <b>1401 never sends it by itself.</b></p>
+<p id="cr"></p>
+<p class="row"><button type="button" class="b" id="mk">Make a report</button> <button type="button" class="b" id="up">Open the upload page</button> <button type="button" class="b" id="cf">Buy me a coffee</button> <button type="button" class="b" id="cr">Credits</button></p></div>
+<div class="pane card"><p class="sh">Optional diagnostics</p>
+<p>Capture is unavailable in this version. Send logs still collects hardware, kernel and panic evidence. No security settings have changed.</p>
+<p class="row"><button type="button" class="b" id="od">Check optional diagnostics</button> <button type="button" class="b" id="dr">Import saved receipt</button></p>
+<p class="small">Checking availability starts no trace. A saved receipt needs its own session upload permission and a separate Send logs confirmation.</p>
+<p id="odr"></p><p id="drr"></p></div>
+<p class="legal">© 2026 NullMoth Systems. NullMoth and the moth logo are trademarks of NullMoth Systems.</p>
+</section>
+
+</main>
+</div>
+</div>
+<script src="app.js"></script>
+</body></html>
