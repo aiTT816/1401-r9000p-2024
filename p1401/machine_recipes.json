@@ -1,0 +1,77 @@
+{
+ "schema": 1,
+ "about": "Settings for a class of machine, written for 1401 from what a verified setup of that machine needs. A recipe applies when the scan's board name contains one of 'boards' and its CPU name contains one of 'cpus' (whole-word, case-insensitive, like known_machines.json). Unlike a known-machine row it can set kernel quirks and the CPUID emulation. status: works = the owner reached the desktop with it, its config settings are applied; opt-in = its config settings are applied only when the build asks for experimental drivers; untested = nobody has reached the desktop with it yet, so it changes no config at all and only adds its 'guide' lines to the install guide (its kernel_quirks/amd_cores_per_package are the values to promote when a boot confirms them). Every config effect is recorded in the build report under the rule 'machine-recipe'.",
+ "recipes": [
+  {
+   "id": "dell-xps-13-plus-9320",
+   "title": "Dell XPS 13 Plus (9320), 12th and 13th-gen hybrid P-series",
+   "boards": [
+    "XPS 13 9320",
+    "XPS 13 Plus"
+   ],
+   "cpus": [
+    "i5-1240P",
+    "i5-1340P",
+    "i7-1260P",
+    "i7-1280P",
+    "i7-1360P"
+   ],
+   "status": "works",
+   "source": "an owner's published setup for this laptop on macOS 26 (desktop with every P and E core running); the mechanism was re-derived from the kernel's topology code, not copied",
+   "kernel_quirks": {
+    "ProvideCurrentCpuInfo": true
+   },
+   "cpuid1_logical_per_package": 128,
+   "why": "ProvideCurrentCpuInfo reports the 4 performance + 8 efficiency core part with a core count per package of 128 while CPUID leaf 1 reports 64 logical processors, so the kernel computes threads per core as 64 / 128 = 0 and divides by it in cpu_thread_alloc: the machine freezes right after EXITBS with E-cores enabled. Setting the logical-processor field of CPUID leaf 1 (EBX bits 23:16) to 128 makes the two agree."
+  },
+  {
+   "amd_cores_per_package": 16,
+   "boards": [
+    "LNVNB161216"
+   ],
+   "cpus": [
+    "7945HX"
+   ],
+   "guide": {
+    "before": [
+     "Target macOS 26 Tahoe for this build: pick macOS 26 Tahoe in 1401 (do not leave the macOS 15 default). Audio: with 'Include experimental drivers' on, this machine gets the native ALC3306/ALC287 path - AppleALC layout 13 + SimpleHDA restoring AppleHDA for speakers, headphone jack and microphones, NMXAudio restricted to NVIDIA HDMI/DP (nmxaudio=2). Without the opt-in, analog audio falls back to NMXAudio, which on Lenovo AMD laptops may leave the internal speakers silent. Verify after install: speakers, headphone auto-switch, headset and internal mics, HDMI audio; the build patches AppleALC layout 13's WakeConfigData to also re-enable the speaker EAPD on wake (upstream wakes only the headphone), so verify speakers after sleep/wake and report the result.",
+     "This Legion class (R9000P 2024, 7945HX) has not been confirmed booting macOS yet. Treat the first install as a test: keep the Windows disk untouched and put macOS on its own separate disk.",
+     "Back up the whole Windows disk (or at least everything you cannot lose) and save the BitLocker recovery key before changing any BIOS or display-mode setting.",
+     "Have Ethernet ready for the install. The MT7922 Wi-Fi driver is experimental, is only included when you turn on 'Include experimental drivers', and may not work inside the macOS installer.",
+     "Performance, so macOS does not stutter: stay plugged in, set Lenovo's performance mode before booting macOS, keep dGPU mode, and first reach the desktop at 60 Hz before trying the panel's high refresh rate or HiDPI scaling. Do not turn on the Mac app's quiet Ryzen power profile to fix stutter - its defaults cap this HX processor far below the firmware limits. Change one experimental switch at a time (GPU boost, ASPM, TGP) and keep the previous EFI to fall back to; after install, map the USB ports and rebuild with that map so XhciPortLimit can go off."
+    ],
+    "settings": [
+     {
+      "if_missing": "The switch may live in Lenovo Vantage (GPU Working Mode) rather than the BIOS, and its exact name varies by BIOS version. If neither offers a discrete/dGPU mode, stop and report it: no config change can rewire the panel.",
+      "name": "Display mode / GPU Working Mode (Lenovo Vantage or BIOS)",
+      "required": true,
+      "want": "dGPU mode (discrete GPU only, direct connection)",
+      "why": "The integrated Radeon 610M has no macOS graphics acceleration. In hybrid mode the internal panel stays on the 610M and macOS gets no accelerated desktop on it; dGPU mode wires the panel to the RTX 4060/4070, which the NVIDIA driver can drive. After switching, restart Windows and run Check this PC and Build again: a scan taken in hybrid mode still shows the old wiring."
+     },
+     {
+      "if_missing": "Many Legion BIOSes hide this setting. If yours does not show it, do not flash a modified BIOS for it; note it and report the first boot's logs, because the driver's memory window is then unproven on this machine.",
+      "name": "Above 4G Decoding",
+      "required": true,
+      "want": "On",
+      "why": "Required by the NVIDIA driver: it maps the card's full memory above 4 GB."
+     },
+     {
+      "if_missing": "It may appear only after Above 4G Decoding is On, or stay hidden on this laptop BIOS. If it is not there, leave it and report the first boot's logs instead of changing firmware.",
+      "name": "Resizable BAR / Re-Size BAR",
+      "required": true,
+      "want": "On",
+      "why": "Required by the NVIDIA driver: without it the screen stays on the startup text once the driver is in."
+     }
+    ]
+   },
+   "id": "lenovo-legion-r9000p-2024-7945hx",
+   "kernel_quirks": {
+    "ProvideCurrentCpuInfo": true
+   },
+   "source": "owner-confirmed R9000P 2024 with a 7945HX, an RTX 4060 Laptop (10DE-28E0) and a swapped-in MT7922 Wi-Fi card; the field corpus holds 28 scan rows (48 machines) with this board and CPU, every one showing only the discrete RTX 4060 (10DE-28E0) or 4070 (10DE-2860) and no integrated GPU, which is what discrete-GPU mode looks like in a scan. No boot of this class has been reported yet, so this recipe is guide-only until one reaches the desktop",
+   "status": "untested",
+   "title": "Lenovo Legion R9000P 2024 class (board LNVNB161216), Ryzen 9 7945HX, RTX 4060/4070 Laptop",
+   "why": "The 7945HX is 16 cores / 32 threads (Dragon Range, Zen 4). The AMD Vanilla cpuid_cores_per_package patch must carry 16 and ProvideCurrentCpuInfo must be on; the builder already derives both from the scan's core count, so these values are recorded here to check a build against, not applied while the recipe is untested. The integrated Radeon 610M has no macOS acceleration, so the internal panel has to be wired to the NVIDIA card (discrete-GPU/dGPU mode) for the NullMoth driver to light it; hybrid mode leaves the panel on the 610M. An MT7922 is driven by AirportMtkWlan 2.4.7 (experimental opt-in, native Wi-Fi menu) as either 14C3-7922 or the RZ616 variant 14C3-0616, on macOS 26 Tahoe (Tahoe build, MinKernel 25.0.0; do not mix the Sequoia build); it needs DisableIoMapper=true, which policy.py forces when the kext is on because the engine leaves it off on AMD."
+  }
+ ]
+}
